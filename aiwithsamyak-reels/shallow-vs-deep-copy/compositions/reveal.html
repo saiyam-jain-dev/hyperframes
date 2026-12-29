@@ -1,0 +1,322 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+
+    .rev-wrap {
+      position: absolute;
+      left: 56px;
+      top: 204px;
+      width: 968px;
+      height: 1360px;
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 3px solid #10b981;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 24px;
+    }
+
+    .rev-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 108px;
+      line-height: 0.94;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #f8fafc;
+      text-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .rev-title span {
+      color: #10b981;
+      text-shadow: 0 0 42px rgba(16, 185, 129, 0.55);
+    }
+
+    .rev-cards {
+      display: flex;
+      gap: 32px;
+    }
+
+    .rev-card {
+      flex: 1;
+      height: 500px;
+      border-radius: 36px;
+      background: rgba(12, 18, 30, 0.8);
+      border: 4px solid #f59e0b;
+      backdrop-filter: blur(20px);
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.62);
+    }
+
+    .rev-card-d {
+      border-color: #10b981;
+    }
+
+    .rev-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rev-var {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 46px;
+      font-weight: 700;
+      color: #f59e0b;
+    }
+
+    .rev-card-d .rev-var {
+      color: #10b981;
+    }
+
+    .rev-pill {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 59, 92, 0.24);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fda4af;
+    }
+
+    .rev-card-d .rev-pill {
+      background: rgba(16, 185, 129, 0.24);
+      color: #6ee7b7;
+    }
+
+    .rev-mem {
+      border-radius: 28px;
+      background: rgba(6, 9, 17, 0.95);
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rev-addr {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      color: #cbd5e1;
+    }
+
+    .rev-val-box {
+      position: relative;
+      width: 180px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .rev-num {
+      position: absolute;
+      font-family: "Outfit", sans-serif;
+      font-size: 132px;
+      line-height: 1;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .rev-num-5 {
+      color: #ff3b5c;
+      opacity: 0;
+    }
+
+    .rev-num-safe {
+      color: #10b981;
+    }
+
+    .rev-why {
+      font-family: "Inter", sans-serif;
+      font-size: 30px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    .terminal {
+      width: 968px;
+      border-radius: 34px;
+      background: rgba(8, 12, 22, 0.94);
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    .term-bar {
+      height: 68px;
+      padding: 0 32px;
+      background: rgba(20, 28, 44, 0.95);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .term-body {
+      padding: 30px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .term-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .term-cmd {
+      font-size: 36px;
+      color: #e2e8f0;
+    }
+
+    .term-out-bad {
+      font-family: "Outfit", sans-serif;
+      font-size: 68px;
+      font-weight: 900;
+      color: #ff3b5c;
+    }
+
+    .term-out-good {
+      font-family: "Outfit", sans-serif;
+      font-size: 68px;
+      font-weight: 900;
+      color: #10b981;
+    }
+
+    .check-path {
+      stroke-dasharray: 100 120;
+      stroke-dashoffset: 110;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-reveal" data-width="1080" data-height="1920">
+    <div id="rev-wrap" class="rev-wrap">
+      <div>
+        <div class="rev-badge">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path id="rev-check" class="check-path" pathLength="100" d="M20 6 9 17l-5-5" />
+          </svg>
+          <span>ANSWER: B</span>
+        </div>
+        <h2 class="rev-title"><span>DEEP COPY</span><br />MEIN!</h2>
+      </div>
+
+      <div class="rev-cards">
+        <div id="rev-s" class="rev-card">
+          <div class="rev-top">
+            <span class="rev-var">light</span>
+            <span class="rev-pill">SHARED</span>
+          </div>
+          <div id="rev-mem-s" class="rev-mem">
+            <span class="rev-addr">0x7A4F</span>
+            <div class="rev-val-box">
+              <span id="rs-1" class="rev-num">1</span>
+              <span id="rs-5" class="rev-num rev-num-5">5</span>
+            </div>
+          </div>
+          <div class="rev-why">Inner list shared<br />with cart</div>
+        </div>
+
+        <div id="rev-d" class="rev-card rev-card-d">
+          <div class="rev-top">
+            <span class="rev-var">full</span>
+            <span class="rev-pill">SEPARATE</span>
+          </div>
+          <div class="rev-mem" style="border-color: rgba(16,185,129,0.6)">
+            <span class="rev-addr" style="color:#6ee7b7">0x9B2C</span>
+            <div class="rev-val-box">
+              <span id="rd-1" class="rev-num rev-num-safe">1</span>
+            </div>
+          </div>
+          <div class="rev-why">Own cloned list,<br />untouched</div>
+        </div>
+      </div>
+
+      <div id="rev-term" class="terminal">
+        <div class="term-bar">
+          <span>SAMPLE OUTPUT</span>
+          <span>python3 copy_demo.py</span>
+        </div>
+        <div class="term-body">
+          <div id="tr-1" class="term-row">
+            <span class="term-cmd">&gt; print(light[0][1])</span>
+            <span class="term-out-bad">5</span>
+          </div>
+          <div id="tr-2" class="term-row">
+            <span class="term-cmd">&gt; print(full[0][1])</span>
+            <span class="term-out-good">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#rev-wrap",
+      { opacity: 0, scale: 0.92, filter: "blur(10px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.36, ease: "power4.out" },
+      0,
+    );
+    tl.to("#rev-check", { strokeDashoffset: 0, autoRound: false, duration: 0.42, ease: "power3.out" }, 0.2);
+
+    tl.fromTo("#rev-s", { opacity: 0, rotationY: 16, x: -42 }, { opacity: 1, rotationY: 0, x: 0, duration: 0.5, ease: "power4.out" }, 0.4);
+    tl.fromTo("#rev-d", { opacity: 0, rotationY: -16, x: 42 }, { opacity: 1, rotationY: 0, x: 0, duration: 0.5, ease: "power4.out" }, 0.55);
+
+    // Sync mutation flip to Three.js burst at global 27.2s (local 2.2s)
+    tl.fromTo("#rs-1", { y: 0, opacity: 1 }, { y: -90, opacity: 0, duration: 0.22, ease: "power3.in" }, 2.08);
+    tl.fromTo("#rs-5", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "back.out(1.8)" }, 2.18);
+    tl.fromTo("#rev-mem-s", { borderColor: "rgba(255,255,255,0.16)", x: 0 }, { borderColor: "#FF3B5C", x: 12, duration: 0.07 }, 2.18);
+    tl.to("#rev-mem-s", { x: -10, duration: 0.07 }, 2.25);
+    tl.to("#rev-mem-s", { x: 0, duration: 0.08 }, 2.32);
+
+    tl.fromTo("#rd-1", { scale: 1 }, { scale: 1.18, duration: 0.26, ease: "back.out(1.7)" }, 3.4);
+    tl.to("#rd-1", { scale: 1, duration: 0.28, ease: "power3.out" }, 3.7);
+
+    // Slide up bold terminal output
+    tl.fromTo("#rev-term", { opacity: 0, y: 60, rotationX: 14 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.54, ease: "power4.out" }, 5.0);
+    tl.fromTo("#tr-1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 5.5);
+    tl.fromTo("#tr-2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 6.0);
+
+    tl.fromTo(
+      "#rev-wrap",
+      { opacity: 1, y: 0, filter: "blur(0px)" },
+      { opacity: 0, y: -40, filter: "blur(12px)", duration: 0.34, ease: "power3.in", immediateRender: false },
+      10.56,
+    );
+
+    window.__timelines["scene-reveal"] = tl;
+  </script>
+</template>

@@ -1,0 +1,130 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+
+    .out-wrap {
+      position: absolute;
+      left: 56px;
+      top: 260px;
+      width: 968px;
+      height: 1220px;
+      perspective: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .out-card {
+      width: 968px;
+      border-radius: 48px;
+      background: rgba(12, 18, 30, 0.84);
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(24px);
+      padding: 88px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 36px;
+      box-shadow: 0 44px 120px rgba(0, 0, 0, 0.72);
+    }
+
+    .out-avatar {
+      width: 168px;
+      height: 168px;
+      border-radius: 44px;
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Outfit", sans-serif;
+      font-size: 74px;
+      font-weight: 900;
+      color: #060911;
+      box-shadow: 0 24px 60px rgba(16, 185, 129, 0.35);
+    }
+
+    .out-brand {
+      font-family: "Outfit", sans-serif;
+      font-size: 86px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      color: #f8fafc;
+    }
+
+    .out-handle {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 42px;
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    .out-sub {
+      font-family: "Inter", sans-serif;
+      font-size: 38px;
+      line-height: 1.32;
+      font-weight: 600;
+      color: #e2e8f0;
+      max-width: 760px;
+    }
+
+    .out-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 26px 52px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #facc15);
+      color: #060911;
+      font-family: "Outfit", sans-serif;
+      font-size: 44px;
+      font-weight: 900;
+      box-shadow: 0 20px 50px rgba(245, 158, 11, 0.4);
+    }
+
+    .out-powered {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-outro" data-width="1080" data-height="1920">
+    <div class="out-wrap">
+      <div id="out-card" class="out-card">
+        <div id="out-avatar" class="out-avatar">AS</div>
+        <div class="out-brand" data-var-text="brand_name">AI With Samyak</div>
+        <div class="out-handle" data-var-text="brand_handle">@aiwithsamyak</div>
+        <div class="out-sub">Follow for Python interview questions.</div>
+        <div id="out-cta" class="out-cta">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="#060911" stroke="#060911" stroke-width="2" stroke-linejoin="round">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+          </svg>
+          <span data-var-text="cta_text">Save for revision</span>
+        </div>
+        <div class="out-powered" data-var-text="footer_note">Powered by TheFutureMinds.ai</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#out-card",
+      { opacity: 0, scale: 0.88, rotationX: 16, y: 40, filter: "blur(10px)" },
+      { opacity: 1, scale: 1, rotationX: 0, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo("#out-avatar", { scale: 0.5, rotation: -18 }, { scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.8)" }, 0.16);
+    tl.fromTo("#out-cta", { opacity: 0, y: 24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 0.52);
+
+    window.__timelines["scene-outro"] = tl;
+  </script>
+</template>

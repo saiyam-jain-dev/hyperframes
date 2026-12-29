@@ -1,0 +1,781 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"brand_name","type":"string","label":"Brand Name","default":"AI With Samyak"},
+    {"id":"brand_handle","type":"string","label":"Brand Handle","default":"@aiwithsamyak"},
+    {"id":"footer_note","type":"string","label":"Footer Note","default":"Powered by TheFutureMinds.ai"},
+    {"id":"cta_text","type":"string","label":"CTA Badge","default":"Save for revision"},
+    {"id":"accent_shallow","type":"color","label":"Shallow Copy Color","default":"#F59E0B"},
+    {"id":"accent_deep","type":"color","label":"Deep Copy Color","default":"#10B981"},
+    {"id":"accent_alert","type":"color","label":"Mutation Alert Color","default":"#FF3B5C"},
+    {"id":"bg_base","type":"color","label":"Background Base","default":"#060911"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shallow Copy vs Deep Copy - AI With Samyak (3D Full-Screen)</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/three.min.js"></script>
+    <style>
+      :root {
+        --bg-base: #060911;
+        --ink: #f8fafc;
+        --muted: #a3b1c6;
+        --shallow: #f59e0b;
+        --deep: #10b981;
+        --alert: #ff3b5c;
+        --cyan: #38bdf8;
+        --yellow: #facc15;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg-base);
+        color: var(--ink);
+        font-family: "Inter", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg-base);
+      }
+
+      /* Full-screen live Three.js WebGL 3D canvas */
+      #bg-gl {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        display: block;
+        z-index: 1;
+      }
+
+      /* Soft vignette so foreground glass pops with depth */
+      .vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 50% 42%, rgba(6, 9, 17, 0.08) 0%, rgba(6, 9, 17, 0.68) 78%, rgba(6, 9, 17, 0.92) 100%),
+          linear-gradient(180deg, rgba(6, 9, 17, 0.72) 0%, rgba(6, 9, 17, 0.0) 14%, rgba(6, 9, 17, 0.0) 78%, rgba(6, 9, 17, 0.88) 100%);
+      }
+
+      /* Subtle editorial scanlines texture */
+      .film-lines {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0.05;
+        background-image: repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.8) 0px,
+          rgba(255, 255, 255, 0.8) 1px,
+          transparent 1px,
+          transparent 6px
+        );
+      }
+
+      /* Full-width top progress bar & chapter ticks */
+      .top-bar {
+        position: absolute;
+        top: 52px;
+        left: 56px;
+        width: 968px;
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        pointer-events: none;
+      }
+
+      .progress-track {
+        width: 968px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        width: 968px;
+        height: 8px;
+        transform-origin: left center;
+        background: linear-gradient(90deg, #ff3b5c 0%, #f59e0b 32%, #38bdf8 62%, #10b981 100%);
+      }
+
+      .chrome-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .chrome-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: rgba(12, 18, 30, 0.72);
+        border: 1.5px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(14px);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #facc15;
+      }
+
+      .chrome-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #10b981;
+      }
+
+      .chrome-meta {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 24px;
+        font-weight: 700;
+        color: rgba(248, 250, 252, 0.78);
+        letter-spacing: 0.06em;
+      }
+
+      /* Full-width flash cut layer */
+      .impact-flash {
+        position: absolute;
+        inset: 0;
+        z-index: 25;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 59, 92, 0.45), rgba(255, 59, 92, 0) 70%);
+        opacity: 0;
+      }
+
+      .deep-flash {
+        position: absolute;
+        inset: 0;
+        z-index: 25;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.42), rgba(16, 185, 129, 0) 70%);
+        opacity: 0;
+      }
+
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        z-index: 12;
+      }
+
+      /* Full-width bold Hinglish subtitle bar at bottom */
+      .vo-strip {
+        position: absolute;
+        left: 56px;
+        top: 1626px;
+        width: 968px;
+        min-height: 170px;
+        z-index: 38;
+        padding: 24px 32px;
+        border-radius: 28px;
+        background: rgba(8, 12, 22, 0.84);
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        border-left: 10px solid #f59e0b;
+        backdrop-filter: blur(18px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .vo-strip-deep {
+        border-left-color: #10b981;
+      }
+
+      .vo-strip-alert {
+        border-left-color: #ff3b5c;
+      }
+
+      .vo-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: #facc15;
+      }
+
+      .vo-text {
+        font-family: "Outfit", sans-serif;
+        font-size: 36px;
+        line-height: 1.24;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .brand-watermark {
+        position: absolute;
+        left: 56px;
+        top: 1824px;
+        width: 968px;
+        z-index: 38;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        color: rgba(248, 250, 252, 0.56);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="45"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <!-- Full-bleed live WebGL 3D world -->
+      <canvas id="bg-gl" width="1080" height="1920" data-layout-ignore></canvas>
+      <div class="vignette" data-layout-ignore></div>
+      <div class="film-lines" data-layout-ignore></div>
+      <div id="impact-flash" class="impact-flash" data-layout-ignore></div>
+      <div id="deep-flash" class="deep-flash" data-layout-ignore></div>
+
+      <!-- Full-width header chrome -->
+      <div class="top-bar" data-layout-ignore>
+        <div class="progress-track">
+          <div id="global-progress" class="progress-fill"></div>
+        </div>
+        <div class="chrome-row">
+          <div class="chrome-pill">
+            <span class="chrome-dot"></span>
+            <span>PYTHON INTERVIEW</span>
+          </div>
+          <span class="chrome-meta">00-45s • HINGLISH</span>
+        </div>
+      </div>
+
+      <!-- 7 Full-Screen Sub-Compositions -->
+      <div
+        id="scene-hook"
+        class="clip scene-host"
+        data-composition-id="scene-hook"
+        data-composition-src="compositions/hook.html"
+        data-start="0"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene-example"
+        class="clip scene-host"
+        data-composition-id="scene-example"
+        data-composition-src="compositions/example.html"
+        data-start="6"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene-concept"
+        class="clip scene-host"
+        data-composition-id="scene-concept"
+        data-composition-src="compositions/concept.html"
+        data-start="12"
+        data-duration="8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene-predict"
+        class="clip scene-host"
+        data-composition-id="scene-predict"
+        data-composition-src="compositions/predict.html"
+        data-start="20"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene-reveal"
+        class="clip scene-host"
+        data-composition-id="scene-reveal"
+        data-composition-src="compositions/reveal.html"
+        data-start="25"
+        data-duration="11"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene-answer"
+        class="clip scene-host"
+        data-composition-id="scene-answer"
+        data-composition-src="compositions/answer.html"
+        data-start="36"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="scene-outro"
+        class="clip scene-host"
+        data-composition-id="scene-outro"
+        data-composition-src="compositions/outro.html"
+        data-start="41"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- Full-width bold Hinglish Voice-Over cue strip -->
+      <div id="vo-1" class="clip vo-strip vo-strip-alert" data-start="0" data-duration="6" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">00-06s • HOOK</span>
+        <span class="vo-text">Cart ki copy banayi. Original mein qty badli, toh copy mein bhi kaise badal gayi?</span>
+      </div>
+      <div id="vo-2" class="clip vo-strip" data-start="6" data-duration="6" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">06-12s • EXAMPLE</span>
+        <span class="vo-text">Flipkart cart ki copy banayi. Bahar naya dabba hai, par andar wala product box wahi.</span>
+      </div>
+      <div id="vo-3" class="clip vo-strip vo-strip-deep" data-start="12" data-duration="8" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">12-20s • CONCEPT</span>
+        <span class="vo-text">Shallow mein andar ki list shared hai. Deep copy andar ki list bhi alag banati hai.</span>
+      </div>
+      <div id="vo-4" class="clip vo-strip vo-strip-alert" data-start="20" data-duration="5" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">20-25s • PREDICT</span>
+        <span class="vo-text">Kis copy mein quantity ab bhi ek hai?</span>
+      </div>
+      <div id="vo-5" class="clip vo-strip vo-strip-deep" data-start="25" data-duration="11" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">25-36s • REVEAL</span>
+        <span class="vo-text">Deep copy mein. Shallow ka outer alag hai, inner shared hai, isliye 5 dikha.</span>
+      </div>
+      <div id="vo-6" class="clip vo-strip vo-strip-deep" data-start="36" data-duration="5" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">36-41s • INTERVIEW ANSWER</span>
+        <span class="vo-text">Shallow copy shares nested objects. Deep copy recursively copies them.</span>
+      </div>
+      <div id="vo-7" class="clip vo-strip" data-start="41" data-duration="4" data-track-index="2" data-track-kind="captions">
+        <span class="vo-label">41-45s • FOLLOW</span>
+        <span class="vo-text">Follow AI With Samyak for Python interview questions.</span>
+      </div>
+
+      <div class="brand-watermark" data-layout-ignore>
+        <span>@aiwithsamyak</span>
+        <span>TheFutureMinds.ai</span>
+      </div>
+    </div>
+
+    <script>
+      // Deterministic PRNG (mulberry32) so every rendered frame is identical
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const smooth = (x) => {
+        const c = clamp01(x);
+        return c * c * (3 - 2 * c);
+      };
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      // Setup full-screen Three.js 3D world
+      const canvas = document.getElementById("bg-gl");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+      renderer.setSize(1080, 1920, false);
+      renderer.setPixelRatio(1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x060911);
+      scene.fog = new THREE.FogExp2(0x060911, 0.048);
+
+      const camera = new THREE.PerspectiveCamera(46, 1080 / 1920, 0.1, 100);
+      camera.position.set(0, 1.4, 10.5);
+
+      // Dramatic 3-point lighting: warm amber key, cool cyan rim, emerald bounce
+      const ambient = new THREE.AmbientLight(0x1f2937, 0.9);
+      scene.add(ambient);
+
+      const keyLight = new THREE.PointLight(0xf59e0b, 3.6, 36);
+      keyLight.position.set(6, 7, 7);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.PointLight(0x38bdf8, 3.2, 34);
+      rimLight.position.set(-7, 4, 5);
+      scene.add(rimLight);
+
+      const deepLight = new THREE.PointLight(0x10b981, 2.8, 34);
+      deepLight.position.set(5, -4, 6);
+      scene.add(deepLight);
+
+      const alertLight = new THREE.PointLight(0xff3b5c, 0, 30);
+      alertLight.position.set(0, 0, 4);
+      scene.add(alertLight);
+
+      // Perspective floor grid receding to horizon
+      const floorGrid = new THREE.GridHelper(60, 40, 0x1e3a5f, 0x111a2e);
+      floorGrid.position.y = -4.2;
+      scene.add(floorGrid);
+
+      const ceilGrid = new THREE.GridHelper(60, 30, 0x1e293b, 0x0d1322);
+      ceilGrid.position.y = 7.4;
+      scene.add(ceilGrid);
+
+      // Helper to build beveled glowing memory node cubes with crisp edge wireframe
+      function makeNode(size, colorHex, emissiveHex) {
+        const group = new THREE.Group();
+        const geo = new THREE.BoxGeometry(size, size, size);
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          emissive: emissiveHex,
+          emissiveIntensity: 0.42,
+          roughness: 0.34,
+          metalness: 0.62,
+          transparent: true,
+          opacity: 0.88,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        group.add(mesh);
+
+        const edges = new THREE.EdgesGeometry(geo);
+        const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
+        group.add(new THREE.LineSegments(edges, lineMat));
+
+        // Inner glowing core
+        const coreGeo = new THREE.OctahedronGeometry(size * 0.34, 0);
+        const coreMat = new THREE.MeshBasicMaterial({ color: colorHex, wireframe: true, transparent: true, opacity: 0.75 });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        group.add(core);
+
+        return { group, mesh, mat, core, lineMat };
+      }
+
+      // Hero 3D Memory Constellation: outer cart, outer light, outer full, shared inner box, cloned inner box
+      const world = new THREE.Group();
+      scene.add(world);
+
+      const nodeCart = makeNode(1.55, 0x38bdf8, 0x0b4a6e);
+      const nodeLight = makeNode(1.55, 0xf59e0b, 0x6b3f04);
+      const nodeFull = makeNode(1.55, 0x10b981, 0x064e3b);
+      const nodeShared = makeNode(1.85, 0xfacc15, 0x614804);
+      const nodeClone = makeNode(1.85, 0x10b981, 0x064e3b);
+
+      nodeCart.group.position.set(-2.2, 2.2, 0);
+      nodeLight.group.position.set(2.2, 2.2, 0);
+      nodeFull.group.position.set(0, 2.2, -3.5);
+      nodeShared.group.position.set(0, -1.1, 0.2);
+      nodeClone.group.position.set(2.4, -1.1, -0.5);
+
+      world.add(nodeCart.group, nodeLight.group, nodeFull.group, nodeShared.group, nodeClone.group);
+
+      // Orbiting reference rings around the shared memory box
+      const ringGeo1 = new THREE.TorusGeometry(2.35, 0.035, 16, 120);
+      const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 });
+      const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+      world.add(ring1);
+
+      const ringGeo2 = new THREE.TorusGeometry(2.8, 0.025, 16, 120);
+      const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.3 });
+      const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+      ring2.rotation.x = Math.PI * 0.42;
+      world.add(ring2);
+
+      // Curved 3D glowing connector beams
+      function makeBeam(from, to, colorHex) {
+        const mid = from.clone().lerp(to, 0.5);
+        mid.z += 0.9;
+        const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
+        const geo = new THREE.TubeGeometry(curve, 36, 0.055, 8, false);
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72 });
+        const mesh = new THREE.Mesh(geo, mat);
+        world.add(mesh);
+        return { mesh, mat, curve };
+      }
+
+      const beamCartShared = makeBeam(
+        new THREE.Vector3(-2.2, 2.2, 0),
+        new THREE.Vector3(0, -1.1, 0.2),
+        0x38bdf8,
+      );
+      const beamLightShared = makeBeam(
+        new THREE.Vector3(2.2, 2.2, 0),
+        new THREE.Vector3(0, -1.1, 0.2),
+        0xf59e0b,
+      );
+      const beamFullClone = makeBeam(
+        new THREE.Vector3(2.4, 2.2, -0.5),
+        new THREE.Vector3(2.4, -1.1, -0.5),
+        0x10b981,
+      );
+
+      // Glowing ambient energy field (320 seeded 3D points)
+      const rand = mulberry32(20261229);
+      const starCount = 320;
+      const starPositions = new Float32Array(starCount * 3);
+      const starColors = new Float32Array(starCount * 3);
+      const palette = [new THREE.Color(0x38bdf8), new THREE.Color(0xf59e0b), new THREE.Color(0x10b981), new THREE.Color(0xf8fafc)];
+      for (let i = 0; i < starCount; i++) {
+        starPositions[i * 3] = (rand() - 0.5) * 28;
+        starPositions[i * 3 + 1] = (rand() - 0.5) * 22;
+        starPositions[i * 3 + 2] = -rand() * 24 + 6;
+        const c = palette[Math.floor(rand() * palette.length)];
+        starColors[i * 3] = c.r;
+        starColors[i * 3 + 1] = c.g;
+        starColors[i * 3 + 2] = c.b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
+      const starMat = new THREE.PointsMaterial({ size: 0.14, vertexColors: true, transparent: true, opacity: 0.72 });
+      const stars = new THREE.Points(starGeo, starMat);
+      scene.add(stars);
+
+      // Seeded burst particles triggered at mutations (t=2.0s and t=27.2s)
+      const burstCount = 120;
+      const burstBase = new Float32Array(burstCount * 3);
+      const burstVel = new Float32Array(burstCount * 3);
+      const burstPos = new Float32Array(burstCount * 3);
+      for (let i = 0; i < burstCount; i++) {
+        const theta = rand() * Math.PI * 2;
+        const phi = Math.acos(2 * rand() - 1);
+        const speed = 2.8 + rand() * 5.2;
+        burstVel[i * 3] = Math.sin(phi) * Math.cos(theta) * speed;
+        burstVel[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * speed;
+        burstVel[i * 3 + 2] = Math.cos(phi) * speed;
+        burstBase[i * 3] = 0;
+        burstBase[i * 3 + 1] = -1.1;
+        burstBase[i * 3 + 2] = 0.2;
+      }
+      const burstGeo = new THREE.BufferGeometry();
+      burstGeo.setAttribute("position", new THREE.BufferAttribute(burstPos, 3));
+      const burstMat = new THREE.PointsMaterial({ color: 0xff3b5c, size: 0.22, transparent: true, opacity: 0 });
+      const burstPoints = new THREE.Points(burstGeo, burstMat);
+      world.add(burstPoints);
+
+      // Floating shockwave torus
+      const waveGeo = new THREE.TorusGeometry(1, 0.06, 12, 80);
+      const waveMat = new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0 });
+      const shockwave = new THREE.Mesh(waveGeo, waveMat);
+      shockwave.position.set(0, -1.1, 0.2);
+      world.add(shockwave);
+
+      // Pre-allocated color helpers for pure render(t)
+      const cYellow = new THREE.Color(0xfacc15);
+      const cAlert = new THREE.Color(0xff3b5c);
+      const cAmber = new THREE.Color(0xf59e0b);
+      const cEmerald = new THREE.Color(0x10b981);
+
+      function renderAt(t) {
+        // Gentle constant world yaw so background is alive on every single frame
+        const driftAngle = t * 0.14;
+        stars.rotation.y = t * 0.025;
+        stars.position.y = Math.sin(t * 0.2) * 0.4;
+        floorGrid.position.z = (t * 0.85) % 1.5;
+
+        // Spin node cores steadily
+        for (const n of [nodeCart, nodeLight, nodeFull, nodeShared, nodeClone]) {
+          n.core.rotation.y = t * 1.15;
+          n.core.rotation.x = t * 0.72;
+          n.group.rotation.y = Math.sin(t * 0.55) * 0.22;
+          n.group.rotation.x = Math.cos(t * 0.42) * 0.1;
+        }
+
+        // Camera choreography per beat
+        let camX = 0, camY = 1.2, camZ = 10.6;
+        let lookY = 0.0;
+        let splitMode = 0; // 0 = shared trio, 1 = full clone split visible
+        let alertPulse = 0;
+
+        if (t < 6) {
+          // Hook: dramatic hero angle + recoil zoom on t=2.0s mutation
+          const p = smooth(t / 6);
+          camX = Math.sin(p * Math.PI * 0.6) * 1.3;
+          camY = lerp(1.6, 0.5, p);
+          camZ = lerp(11.4, 8.8, p);
+          alertPulse = Math.max(0, 1 - Math.abs(t - 2.0) * 1.1);
+        } else if (t < 12) {
+          // Example: cinematic sweep behind outer boxes down onto shared inner cube
+          const p = smooth((t - 6) / 6);
+          camX = lerp(1.8, -2.1, p);
+          camY = lerp(2.8, 0.2, p);
+          camZ = lerp(9.2, 8.0, p);
+          lookY = lerp(0.8, -0.8, p);
+        } else if (t < 20) {
+          // Concept: pull wide and unveil the cloned emerald deep-copy branch
+          const p = smooth((t - 12) / 8);
+          splitMode = smooth((t - 15.2) / 1.4);
+          camX = lerp(-2.1, 0.4, p);
+          camY = lerp(0.4, 1.5, p);
+          camZ = lerp(8.5, 11.8, p);
+        } else if (t < 25) {
+          // Predict: calm slow dramatic orbit behind the editor
+          const p = smooth((t - 20) / 5);
+          splitMode = 1;
+          camX = Math.sin(p * Math.PI) * 1.6;
+          camY = lerp(1.5, 0.9, p);
+          camZ = lerp(11.8, 12.6, p);
+        } else if (t < 36) {
+          // Reveal: push in with explosive mutation pulse at t=27.2s
+          const p = smooth((t - 25) / 11);
+          splitMode = 1;
+          camX = lerp(0.8, -1.0, p);
+          camY = lerp(0.9, 1.3, p);
+          camZ = lerp(12.2, 9.6, p);
+          alertPulse = Math.max(0, 1 - Math.abs(t - 27.2) * 1.0);
+        } else if (t < 41) {
+          // Interview Answer: serene floating perspective
+          const p = smooth((t - 36) / 5);
+          splitMode = 1;
+          camX = lerp(-1.0, 1.2, p);
+          camY = lerp(1.3, 1.7, p);
+          camZ = lerp(10.2, 11.8, p);
+        } else {
+          // Outro: triumphant rising pull-back orbit
+          const p = smooth((t - 41) / 4);
+          splitMode = 1;
+          camX = Math.sin(driftAngle) * 2.2;
+          camY = lerp(1.7, 2.8, p);
+          camZ = lerp(11.6, 13.4, p);
+        }
+
+        // Camera impact shake on mutations
+        if (alertPulse > 0.01) {
+          camX += Math.sin(t * 72) * 0.22 * alertPulse;
+          camY += Math.cos(t * 64) * 0.16 * alertPulse;
+        }
+
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(0, lookY, 0);
+
+        // Position nodes based on shared vs splitMode
+        nodeCart.group.position.set(lerp(-2.2, -3.2, splitMode), 2.3 + Math.sin(t * 1.1) * 0.12, 0);
+        nodeLight.group.position.set(lerp(2.2, -0.4, splitMode), 2.3 + Math.cos(t * 1.0) * 0.12, 0);
+        nodeShared.group.position.set(lerp(0, -1.8, splitMode), -1.2 + Math.sin(t * 0.9) * 0.14, 0.2);
+
+        nodeFull.group.visible = splitMode > 0.02;
+        nodeClone.group.visible = splitMode > 0.02;
+        beamFullClone.mesh.visible = splitMode > 0.02;
+        nodeFull.group.scale.setScalar(Math.max(0.01, easeOutCubic(splitMode)));
+        nodeClone.group.scale.setScalar(Math.max(0.01, easeOutCubic(splitMode)));
+        nodeFull.group.position.set(lerp(0.5, 2.9, splitMode), 2.3 + Math.sin(t * 1.2 + 1) * 0.12, 0);
+        nodeClone.group.position.set(lerp(0.2, 2.9, splitMode), -1.2 + Math.cos(t * 0.95) * 0.14, 0);
+
+        // Shared ring follows shared inner node
+        ring1.position.copy(nodeShared.group.position);
+        ring1.rotation.z = t * 0.45;
+        ring1.rotation.x = Math.sin(t * 0.3) * 0.6;
+        ring2.position.copy(splitMode > 0.5 ? nodeClone.group.position : nodeShared.group.position);
+        ring2.rotation.y = -t * 0.55;
+        ringMat2.color.copy(splitMode > 0.5 ? cEmerald : cAmber);
+
+        // Color & intensity reaction during mutation
+        const sharedTint = alertPulse > 0.05 ? cAlert : t > 2.0 && t < 6.0 ? cAlert : t > 27.2 && t < 36.0 ? cAlert : cYellow;
+        nodeShared.mat.color.copy(sharedTint);
+        nodeShared.mat.emissive.copy(sharedTint);
+        nodeShared.mat.emissiveIntensity = 0.45 + alertPulse * 1.3;
+        nodeShared.lineMat.color.copy(sharedTint);
+        alertLight.intensity = alertPulse * 7.5;
+        alertLight.position.copy(nodeShared.group.position);
+
+        // Fade connector beams appropriately
+        beamCartShared.mat.opacity = lerp(0.75, 0.25, splitMode);
+        beamLightShared.mat.opacity = lerp(0.75, 0.25, splitMode);
+        beamFullClone.mat.opacity = splitMode * 0.85;
+
+        // Deterministic particle burst & shockwave at t=2.0s and t=27.2s
+        const burstAge1 = t - 2.0;
+        const burstAge2 = t - 27.2;
+        const activeAge = burstAge1 >= 0 && burstAge1 < 1.8 ? burstAge1 : burstAge2 >= 0 && burstAge2 < 1.8 ? burstAge2 : -1;
+
+        if (activeAge >= 0) {
+          const prog = activeAge / 1.8;
+          const posAttr = burstGeo.attributes.position;
+          const origin = nodeShared.group.position;
+          for (let i = 0; i < burstCount; i++) {
+            const drag = 1 - Math.exp(-activeAge * 2.2);
+            posAttr.array[i * 3] = origin.x + burstVel[i * 3] * drag * 0.85;
+            posAttr.array[i * 3 + 1] = origin.y + burstVel[i * 3 + 1] * drag * 0.85;
+            posAttr.array[i * 3 + 2] = origin.z + burstVel[i * 3 + 2] * drag * 0.85;
+          }
+          posAttr.needsUpdate = true;
+          burstMat.opacity = (1 - prog) * 0.95;
+
+          shockwave.visible = true;
+          shockwave.position.copy(origin);
+          shockwave.scale.setScalar(1 + prog * 5.2);
+          waveMat.opacity = (1 - prog) * 0.72;
+        } else {
+          burstMat.opacity = 0;
+          shockwave.visible = false;
+          waveMat.opacity = 0;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener("hf-seek", (e) => {
+        renderAt(e.detail.time);
+      });
+      renderAt(0);
+
+      // Root GSAP timeline for progress bar and impact screen flashes
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#global-progress", { scaleX: 0 }, { scaleX: 1, duration: 45, ease: "none" }, 0);
+
+      // Impact flashes synced to mutation bursts
+      tl.fromTo("#impact-flash", { opacity: 0 }, { opacity: 0.9, duration: 0.08, ease: "power2.out" }, 1.96);
+      tl.to("#impact-flash", { opacity: 0, duration: 0.52, ease: "power3.out" }, 2.04);
+
+      tl.fromTo("#impact-flash", { opacity: 0 }, { opacity: 0.75, duration: 0.08, immediateRender: false }, 27.16);
+      tl.to("#impact-flash", { opacity: 0, duration: 0.55, ease: "power3.out" }, 27.24);
+
+      // Emerald reveal flash at 25.0s and deep-clone flash at 15.2s
+      tl.fromTo("#deep-flash", { opacity: 0 }, { opacity: 0.65, duration: 0.14, ease: "power2.out" }, 15.5);
+      tl.to("#deep-flash", { opacity: 0, duration: 0.55, ease: "power3.out" }, 15.64);
+      tl.fromTo("#deep-flash", { opacity: 0 }, { opacity: 0.7, duration: 0.14, immediateRender: false }, 25.0);
+      tl.to("#deep-flash", { opacity: 0, duration: 0.65, ease: "power3.out" }, 25.14);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

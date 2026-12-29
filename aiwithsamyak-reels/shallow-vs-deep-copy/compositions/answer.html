@@ -1,0 +1,143 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ans-wrap {
+      position: absolute;
+      left: 56px;
+      top: 260px;
+      width: 968px;
+      height: 1200px;
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 44px;
+    }
+
+    .ans-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #38bdf8;
+    }
+
+    .ans-card {
+      width: 968px;
+      border-radius: 40px;
+      background: rgba(12, 18, 30, 0.84);
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-left: 16px solid #f59e0b;
+      backdrop-filter: blur(22px);
+      padding: 54px 52px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.62);
+    }
+
+    .ans-card-d {
+      border-left-color: #10b981;
+    }
+
+    .ans-icon {
+      width: 126px;
+      height: 126px;
+      border-radius: 32px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 3px solid rgba(245, 158, 11, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ans-card-d .ans-icon {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .ans-term {
+      font-family: "Outfit", sans-serif;
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: #f59e0b;
+      margin-bottom: 10px;
+    }
+
+    .ans-card-d .ans-term {
+      color: #10b981;
+    }
+
+    .ans-def {
+      font-family: "Inter", sans-serif;
+      font-size: 46px;
+      line-height: 1.22;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-answer" data-width="1080" data-height="1920">
+    <div id="ans-wrap" class="ans-wrap">
+      <div id="ans-kicker" class="ans-kicker">INTERVIEW ANSWER</div>
+
+      <div id="ans-s" class="ans-card">
+        <div class="ans-icon">
+          <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+        </div>
+        <div>
+          <div class="ans-term">Shallow copy</div>
+          <div class="ans-def">shares nested objects.</div>
+        </div>
+      </div>
+
+      <div id="ans-d" class="ans-card ans-card-d">
+        <div class="ans-icon">
+          <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="ans-term">Deep copy</div>
+          <div class="ans-def">recursively copies them.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#ans-kicker", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power4.out" }, 0.05);
+    tl.fromTo(
+      "#ans-s",
+      { opacity: 0, clipPath: "inset(0 100% 0 0)", x: -24 },
+      { opacity: 1, clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.56, ease: "power4.out" },
+      0.18,
+    );
+    tl.fromTo(
+      "#ans-d",
+      { opacity: 0, clipPath: "inset(0 100% 0 0)", x: -24 },
+      { opacity: 1, clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.56, ease: "power4.out" },
+      0.85,
+    );
+    tl.fromTo(
+      "#ans-wrap",
+      { opacity: 1, filter: "blur(0px)" },
+      { opacity: 0, filter: "blur(12px)", duration: 0.34, ease: "power3.in", immediateRender: false },
+      4.56,
+    );
+
+    window.__timelines["scene-answer"] = tl;
+  </script>
+</template>

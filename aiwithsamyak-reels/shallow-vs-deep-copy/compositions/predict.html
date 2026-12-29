@@ -1,0 +1,310 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pre-wrap {
+      position: absolute;
+      left: 56px;
+      top: 204px;
+      width: 968px;
+      height: 1360px;
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pre-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .pre-badge {
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(255, 59, 92, 0.2);
+      border: 2px solid #ff3b5c;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fda4af;
+    }
+
+    .pre-timer {
+      position: relative;
+      width: 126px;
+      height: 126px;
+    }
+
+    .pre-timer svg {
+      width: 126px;
+      height: 126px;
+      transform: rotate(-90deg);
+    }
+
+    .pre-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 10;
+    }
+
+    .pre-fg {
+      fill: none;
+      stroke: #facc15;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: 0;
+    }
+
+    .pre-count {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Outfit", sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: #facc15;
+    }
+
+    .pre-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 86px;
+      line-height: 0.98;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+      text-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .pre-title span {
+      color: #facc15;
+    }
+
+    .editor {
+      width: 968px;
+      border-radius: 36px;
+      background: rgba(8, 12, 22, 0.94);
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(20px);
+    }
+
+    .editor-bar {
+      height: 76px;
+      padding: 0 32px;
+      background: rgba(20, 28, 44, 0.95);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ed-dots {
+      display: flex;
+      gap: 14px;
+    }
+
+    .ed-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+
+    .ed-file {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .ed-body {
+      padding: 34px 36px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 36px;
+      line-height: 1.62;
+      color: #e6edf3;
+    }
+
+    .cl {
+      display: flex;
+      gap: 28px;
+      padding: 4px 16px;
+      border-radius: 14px;
+      white-space: pre;
+    }
+
+    .ln {
+      color: #475569;
+      width: 32px;
+      text-align: right;
+      user-select: none;
+    }
+
+    .cl-mut {
+      background: rgba(255, 59, 92, 0.22);
+      border-left: 7px solid #ff3b5c;
+    }
+
+    .kw {
+      color: #ff7b72;
+    }
+    .fn {
+      color: #d2a8ff;
+    }
+    .str {
+      color: #a5d6ff;
+    }
+    .num {
+      color: #facc15;
+    }
+    .vr {
+      color: #79c0ff;
+    }
+    .cm {
+      color: #9aa7b8;
+    }
+
+    .pre-opts {
+      display: flex;
+      gap: 28px;
+    }
+
+    .pre-opt {
+      flex: 1;
+      height: 132px;
+      border-radius: 28px;
+      background: rgba(15, 22, 36, 0.9);
+      border: 3px solid rgba(245, 158, 11, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-family: "Outfit", sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .pre-opt-b {
+      border-color: rgba(16, 185, 129, 0.72);
+    }
+
+    .key {
+      padding: 10px 22px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #facc15;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+    }
+
+    .pre-opt-b .key {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-predict" data-width="1080" data-height="1920">
+    <div id="pre-wrap" class="pre-wrap">
+      <div>
+        <div class="pre-top">
+          <span class="pre-badge">PAUSE &amp; PREDICT</span>
+          <div class="pre-timer" data-layout-ignore>
+            <svg viewBox="0 0 100 100">
+              <circle class="pre-bg" cx="50" cy="50" r="40" />
+              <circle id="pre-ring" class="pre-fg" pathLength="100" cx="50" cy="50" r="40" />
+            </svg>
+            <span id="pc-5" class="pre-count">5</span>
+            <span id="pc-4" class="pre-count" style="opacity:0">4</span>
+            <span id="pc-3" class="pre-count" style="opacity:0">3</span>
+            <span id="pc-2" class="pre-count" style="opacity:0">2</span>
+            <span id="pc-1" class="pre-count" style="opacity:0">1</span>
+          </div>
+        </div>
+        <h2 class="pre-title">Kis copy mein qty<br />ab bhi <span>1</span> hai?</h2>
+      </div>
+
+      <div id="pre-editor" class="editor">
+        <div class="editor-bar">
+          <div class="ed-dots" data-layout-ignore>
+            <span class="ed-dot" style="background:#ff5f57"></span>
+            <span class="ed-dot" style="background:#febc2e"></span>
+            <span class="ed-dot" style="background:#28c840"></span>
+          </div>
+          <span class="ed-file">copy_demo.py</span>
+        </div>
+        <div class="ed-body">
+          <div id="l1" class="cl"><span class="ln">1</span><span><span class="kw">import</span> copy</span></div>
+          <div id="l2" class="cl"><span class="ln">2</span><span><span class="vr">cart</span> = [[<span class="str">"pen"</span>, <span class="num">1</span>]]</span></div>
+          <div id="l3" class="cl"><span class="ln">3</span><span><span class="vr">light</span> = copy.<span class="fn">copy</span>(cart)</span></div>
+          <div id="l4" class="cl"><span class="ln">4</span><span><span class="vr">full</span> = copy.<span class="fn">deepcopy</span>(cart)</span></div>
+          <div id="l5" class="cl cl-mut"><span class="ln">5</span><span><span class="vr">cart</span>[<span class="num">0</span>][<span class="num">1</span>] = <span class="num">5</span></span></div>
+          <div id="l6" class="cl"><span class="ln">6</span><span><span class="fn">print</span>(light[<span class="num">0</span>][<span class="num">1</span>])  <span class="cm"># ?</span></span></div>
+          <div id="l7" class="cl"><span class="ln">7</span><span><span class="fn">print</span>(full[<span class="num">0</span>][<span class="num">1</span>])   <span class="cm"># ?</span></span></div>
+        </div>
+      </div>
+
+      <div id="pre-opts" class="pre-opts">
+        <div class="pre-opt">
+          <span class="key">A</span>
+          <span>light</span>
+        </div>
+        <div class="pre-opt pre-opt-b">
+          <span class="key">B</span>
+          <span>full</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#pre-wrap",
+      { opacity: 0, y: 48, filter: "blur(10px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo("#pre-editor", { rotationX: 12 }, { rotationX: 0, duration: 0.6, ease: "power4.out" }, 0);
+
+    ["#l1", "#l2", "#l3", "#l4", "#l5", "#l6", "#l7"].forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.24, ease: "power3.out" }, 0.14 + i * 0.13);
+    });
+
+    tl.fromTo("#pre-opts", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.36, ease: "back.out(1.5)" }, 1.15);
+
+    // Deterministic SVG ring countdown 5 -> 1
+    tl.fromTo("#pre-ring", { strokeDashoffset: 0 }, { strokeDashoffset: 100, autoRound: false, duration: 4.2, ease: "none" }, 0.4);
+    ["#pc-5", "#pc-4", "#pc-3", "#pc-2", "#pc-1"].forEach((sel, i) => {
+      const start = 0.4 + i * 0.84;
+      tl.fromTo(
+        sel,
+        { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.38 },
+        { opacity: 1, scale: 1, duration: 0.16, ease: "power3.out" },
+        start,
+      );
+      if (i < 4) tl.to(sel, { opacity: 0, scale: 0.72, duration: 0.14, ease: "power3.in" }, start + 0.7);
+    });
+
+    tl.fromTo(
+      "#pre-wrap",
+      { opacity: 1, scale: 1, filter: "blur(0px)" },
+      { opacity: 0, scale: 1.07, filter: "blur(12px)", duration: 0.28, ease: "power3.in", immediateRender: false },
+      4.66,
+    );
+
+    window.__timelines["scene-predict"] = tl;
+  </script>
+</template>

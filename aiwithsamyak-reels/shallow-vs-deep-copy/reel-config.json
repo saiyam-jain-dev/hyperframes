@@ -1,0 +1,69 @@
+{
+  "slug": "shallow-vs-deep-copy",
+  "title": "Shallow Copy vs Deep Copy",
+  "language": "Hinglish",
+  "durationSeconds": 45,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "audio": false,
+  "brand": {
+    "name": "AI With Samyak",
+    "handle": "@aiwithsamyak",
+    "cta": "Save for revision",
+    "footer": "Powered by TheFutureMinds.ai"
+  },
+  "beats": [
+    {
+      "id": "scene-hook",
+      "start": 0,
+      "end": 6,
+      "label": "HOOK",
+      "voiceOver": "Cart ki copy banayi. Original mein quantity badli, toh copy mein bhi kaise badal gayi?"
+    },
+    {
+      "id": "scene-example",
+      "start": 6,
+      "end": 12,
+      "label": "EXAMPLE",
+      "voiceOver": "Flipkart cart ki copy banayi. Bahar naya dabba hai, par andar wala product box wahi."
+    },
+    {
+      "id": "scene-concept",
+      "start": 12,
+      "end": 20,
+      "label": "CONCEPT",
+      "voiceOver": "Shallow copy mein andar ki list shared hai. Deep copy yahan andar ki list bhi alag banati hai."
+    },
+    {
+      "id": "scene-predict",
+      "start": 20,
+      "end": 25,
+      "label": "PREDICT",
+      "voiceOver": "Kis copy mein quantity ab bhi ek hai?"
+    },
+    {
+      "id": "scene-reveal",
+      "start": 25,
+      "end": 36,
+      "label": "REVEAL",
+      "voiceOver": "Deep copy mein. Shallow copy ka outer container alag hai, par andar ki list shared hai. Isliye usmein bhi paanch dikha. Deep copy ki inner list alag thi."
+    },
+    {
+      "id": "scene-answer",
+      "start": 36,
+      "end": 41,
+      "label": "INTERVIEW ANSWER",
+      "voiceOver": "Shallow copy shares nested objects. Deep copy recursively copies them."
+    },
+    {
+      "id": "scene-outro",
+      "start": 41,
+      "end": 45,
+      "label": "FOLLOW",
+      "voiceOver": "Follow AI With Samyak for Python interview questions."
+    }
+  ],
+  "code": "import copy\ncart = [[\"pen\", 1]]\nlight = copy.copy(cart)\nfull = copy.deepcopy(cart)\n\ncart[0][1] = 5\nprint(light[0][1])\nprint(full[0][1])",
+  "output": "5\n1"
+}

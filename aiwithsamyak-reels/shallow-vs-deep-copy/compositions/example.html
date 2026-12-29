@@ -1,0 +1,274 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ex-wrap {
+      position: absolute;
+      left: 56px;
+      top: 204px;
+      width: 968px;
+      height: 1360px;
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ex-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #38bdf8;
+      margin-bottom: 20px;
+    }
+
+    .ex-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 102px;
+      line-height: 0.96;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      color: #f8fafc;
+      text-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    .ex-title span {
+      color: #facc15;
+    }
+
+    .ex-stage {
+      position: relative;
+      width: 968px;
+      height: 760px;
+      border-radius: 40px;
+      background: rgba(12, 18, 30, 0.66);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+    }
+
+    .ex-svg {
+      position: absolute;
+      inset: 0;
+      width: 968px;
+      height: 760px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ex-arrow {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 100 120;
+      stroke-dashoffset: 110;
+    }
+
+    .ex-outer {
+      position: absolute;
+      top: 56px;
+      width: 408px;
+      height: 224px;
+      border-radius: 32px;
+      background: rgba(18, 26, 42, 0.94);
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .ex-outer-a {
+      left: 52px;
+      border: 4px dashed #38bdf8;
+    }
+
+    .ex-outer-b {
+      left: 508px;
+      border: 4px dashed #f59e0b;
+    }
+
+    .ex-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+    }
+
+    .ex-outer-b .ex-tag {
+      color: #f59e0b;
+    }
+
+    .ex-name {
+      font-family: "Outfit", sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .ex-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      color: #cbd5e1;
+    }
+
+    .ex-box {
+      position: absolute;
+      left: 94px;
+      top: 416px;
+      width: 780px;
+      height: 222px;
+      border-radius: 36px;
+      background: rgba(6, 9, 17, 0.96);
+      border: 5px solid #facc15;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      padding: 0 44px;
+      box-shadow: 0 28px 70px rgba(250, 204, 21, 0.16);
+    }
+
+    .ex-icon {
+      width: 126px;
+      height: 126px;
+      border-radius: 28px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 3px solid rgba(250, 204, 21, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ex-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-item {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 50px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .ex-same {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    .ex-callout {
+      position: absolute;
+      left: 94px;
+      right: 94px;
+      bottom: 32px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #f59e0b;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-example" data-width="1080" data-height="1920">
+    <div id="ex-wrap" class="ex-wrap">
+      <div>
+        <div class="ex-kicker">FLIPKART CART ANALOGY</div>
+        <h2 class="ex-title">
+          BAHAR <span>NAYA</span><br />
+          <span>DABBA</span>,<br />
+          ANDAR WAHI BOX
+        </h2>
+      </div>
+
+      <div id="ex-stage" class="ex-stage">
+        <svg class="ex-svg" viewBox="0 0 968 760">
+          <path id="ex-arrow-a" class="ex-arrow" stroke="#38BDF8" pathLength="100" d="M 256 280 L 256 350 Q 256 402 350 416" />
+          <path id="ex-arrow-b" class="ex-arrow" stroke="#F59E0B" pathLength="100" d="M 712 280 L 712 350 Q 712 402 618 416" />
+        </svg>
+
+        <div id="ex-outer-a" class="ex-outer ex-outer-a">
+          <span class="ex-tag">OUTER BOX 1</span>
+          <span class="ex-name">cart</span>
+          <span class="ex-id">id: 0x31A0</span>
+        </div>
+
+        <div id="ex-outer-b" class="ex-outer ex-outer-b">
+          <span class="ex-tag">OUTER BOX 2</span>
+          <span class="ex-name">light</span>
+          <span class="ex-id">id: 0x84F2 (new!)</span>
+        </div>
+
+        <div id="ex-box" class="ex-box">
+          <div class="ex-icon">
+            <svg width="74" height="74" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+              <path d="m3.3 7 8.7 5 8.7-5" />
+              <path d="M12 22V12" />
+            </svg>
+          </div>
+          <div class="ex-meta">
+            <span class="ex-item">["pen", 1]</span>
+            <span class="ex-same">SAME BOX • 0x7A4F</span>
+          </div>
+        </div>
+
+        <div id="ex-callout" class="ex-callout">BOTH BOXES POINT TO 0x7A4F</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#ex-wrap",
+      { opacity: 0, x: 72, filter: "blur(10px)" },
+      { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.42, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo("#ex-stage", { rotationY: -10 }, { rotationY: 0, duration: 0.75, ease: "power4.out" }, 0);
+
+    tl.fromTo("#ex-outer-a", { opacity: 0, y: -30, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "back.out(1.4)" }, 0.2);
+    tl.fromTo("#ex-box", { opacity: 0, y: 40, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)" }, 0.55);
+    tl.to("#ex-arrow-a", { strokeDashoffset: 0, autoRound: false, duration: 0.55, ease: "power3.out" }, 1.0);
+
+    // Outer box 2 clones straight out of box 1
+    tl.fromTo(
+      "#ex-outer-b",
+      { opacity: 0, x: -380, scale: 0.88 },
+      { opacity: 1, x: 0, scale: 1, duration: 0.68, ease: "power4.out" },
+      1.65,
+    );
+    tl.to("#ex-arrow-b", { strokeDashoffset: 0, autoRound: false, duration: 0.6, ease: "power3.out" }, 2.35);
+
+    tl.fromTo(
+      "#ex-box",
+      { borderColor: "#FACC15", scale: 1 },
+      { borderColor: "#F59E0B", scale: 1.04, duration: 0.24, ease: "power2.out", immediateRender: false },
+      3.05,
+    );
+    tl.to("#ex-box", { scale: 1, duration: 0.3, ease: "power3.out" }, 3.3);
+    tl.fromTo("#ex-callout", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 3.35);
+
+    tl.fromTo(
+      "#ex-wrap",
+      { opacity: 1, x: 0, filter: "blur(0px)" },
+      { opacity: 0, x: -84, filter: "blur(12px)", duration: 0.34, ease: "power3.in", immediateRender: false },
+      5.56,
+    );
+
+    window.__timelines["scene-example"] = tl;
+  </script>
+</template>
